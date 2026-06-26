@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="theme-color" content="#185FA5"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Level Up"/>
+<title>Level Up</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23185FA5'/><path d='M10 17l4 4 8-8' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="manifest" href="data:application/json,%7B%22name%22%3A%22Level%20Up%22%2C%22short_name%22%3A%22Level%20Up%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%23185FA5%22%7D">
+<script>
+(function(){
+  var c=document.createElement('canvas');c.width=180;c.height=180;
+  var x=c.getContext('2d'),r=36;
+  x.fillStyle='#185FA5';
+  x.beginPath();x.moveTo(r,0);x.lineTo(180-r,0);x.quadraticCurveTo(180,0,180,r);
+  x.lineTo(180,180-r);x.quadraticCurveTo(180,180,180-r,180);
+  x.lineTo(r,180);x.quadraticCurveTo(0,180,0,180-r);
+  x.lineTo(0,r);x.quadraticCurveTo(0,0,r,0);x.closePath();x.fill();
+  x.strokeStyle='#fff';x.lineWidth=14;x.lineCap='round';x.lineJoin='round';
+  x.beginPath();x.moveTo(52,95);x.lineTo(80,123);x.lineTo(128,75);x.stroke();
+  var link=document.createElement('link');
+  link.rel='apple-touch-icon';link.href=c.toDataURL('image/png');
+  document.head.appendChild(link);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --blue-50:#E6F1FB;--blue-100:#B5D4F4;--blue-200:#85B7EB;
+  --blue-400:#378ADD;--blue-600:#185FA5;--blue-800:#0C447C;--blue-900:#042C53;
+  --bg:#fff;--bg2:#f8f9fb;--text:#0a0a0a;--muted:#6b7280;--faint:#b0b5bf;
+  --border:#e5e7eb;--success:#16a34a;--success-bg:#dcfce7;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+.mono{font-family:'DM Mono',monospace}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+.app{max-width:480px;margin:0 auto;padding:20px 16px}
+
+/* Header */
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.hdr-title{font-size:20px;font-weight:600;letter-spacing:-0.02em}
+.hdr-title span{color:var(--blue-600)}
+.hdr-sync{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--faint)}
+.hdr-sync .dot{width:6px;height:6px;border-radius:50%;background:var(--blue-600)}
+.hdr-sync .dot.off{background:var(--faint)}
+
+/* Score card */
+.score{background:var(--bg2);border-radius:16px;padding:20px;margin-bottom:20px}
+.score-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.score-date{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:500}
+.score-day{font-size:22px;font-weight:300;letter-spacing:-0.02em;margin-top:4px}
+.score-num{font-family:'DM Mono',monospace;font-size:36px;font-weight:500;color:var(--blue-600);line-height:1}
+.score-of{font-family:'DM Mono',monospace;font-size:13px;color:var(--muted);margin-top:2px;text-align:right}
+.streak-bar{margin-top:4px}
+.streak-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.streak-label b{color:var(--blue-600);font-weight:600}
+.streak-track{height:6px;background:var(--blue-50);border-radius:3px;overflow:hidden}
+.streak-fill{height:100%;background:var(--blue-600);border-radius:3px;transition:width 0.4s ease}
+
+/* Section head */
+.sh{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:500;margin:24px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.sh .count{font-family:'DM Mono',monospace;color:var(--faint)}
+
+/* Check item */
+.checks{display:flex;flex-direction:column;gap:6px}
+.chk{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:13px 14px;display:flex;align-items:center;gap:12px;transition:all 0.15s;cursor:pointer;-webkit-user-select:none;user-select:none}
+.chk:active{transform:scale(0.99)}
+.chk.done{background:var(--bg2);border-color:var(--border)}
+.chk.done .chk-name{color:var(--muted);text-decoration:line-through}
+.chk-circle{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.chk.done .chk-circle{background:var(--blue-600);border-color:var(--blue-600)}
+.chk-circle svg{width:13px;height:13px;stroke:white;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity 0.15s}
+.chk.done .chk-circle svg{opacity:1}
+.chk-body{flex:1;min-width:0}
+.chk-name{font-size:14px;font-weight:500;letter-spacing:-0.01em;line-height:1.3}
+.chk-freq{font-size:11px;color:var(--faint);margin-top:2px}
+
+/* Milestones grid */
+.miles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mile{border-radius:10px;padding:11px 12px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:all 0.15s;border:1px solid var(--border);background:var(--bg)}
+.mile:active{transform:scale(0.98)}
+.mile.done{background:var(--blue-50);border-color:var(--blue-100)}
+.mile-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.mile.done .mile-dot{background:var(--blue-600);border-color:var(--blue-600)}
+.mile-dot svg{width:10px;height:10px;stroke:white;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.mile.done .mile-dot svg{opacity:1}
+.mile-name{font-size:13px;font-weight:500;color:var(--muted)}
+.mile.done .mile-name{color:var(--blue-800)}
+
+/* Heatmap */
+.hm-card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-top:8px}
+.hm-months{display:flex;justify-content:space-between;margin-bottom:6px;padding:0 2px}
+.hm-months span{font-size:10px;color:var(--faint);font-family:'DM Mono',monospace}
+.hm-grid{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;overflow-x:auto}
+.hm-cell{border-radius:2px;cursor:pointer;transition:transform 0.1s}
+.hm-cell:hover{transform:scale(1.3)}
+.hm-cell.future{background:transparent!important;cursor:default}
+.hm-cell.future:hover{transform:none}
+.hm-cell.selected{outline:2px solid var(--text);outline-offset:1px;border-radius:2px}
+.hm-legend{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--faint);font-family:'DM Mono',monospace;margin-top:10px}
+.hm-legend .boxes{display:flex;gap:2px}
+.hm-legend .boxes div{width:12px;height:12px;border-radius:2px}
+
+/* Day detail popup */
+.day-detail{background:var(--bg2);border-radius:12px;padding:14px;margin-top:10px;display:none;animation:fadeIn 0.2s ease}
+.day-detail.show{display:block}
+.day-detail-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.day-detail-date{font-size:13px;font-weight:500}
+.day-detail-score{font-family:'DM Mono',monospace;font-size:13px;color:var(--blue-600)}
+.day-detail-items{display:flex;flex-direction:column;gap:4px}
+.day-detail-item{font-size:12px;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.day-detail-item .di-icon{font-size:14px}
+.day-detail-item.hit{color:var(--blue-800)}
+.day-detail-item.hit .di-icon{color:var(--blue-600)}
+.day-detail-item.miss .di-icon{color:var(--faint)}
+
+/* Congrats */
+.congrats{display:none;text-align:center;padding:60px 20px}
+.congrats.show{display:block}
+.congrats h1{font-size:32px;font-weight:700;letter-spacing:-0.03em;margin-bottom:8px}
+.congrats h1 span{color:var(--blue-600)}
+.congrats p{font-size:16px;color:var(--muted);line-height:1.6}
+.congrats .badge{display:inline-block;background:var(--blue-50);color:var(--blue-800);font-size:14px;font-weight:600;padding:10px 24px;border-radius:30px;margin-top:20px;border:1px solid var(--blue-100)}
+
+/* Toast */
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:white;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:all 0.25s;z-index:100}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="app" id="mainApp">
+
+  <div class="hdr">
+    <div class="hdr-title">level <span>up</span></div>
+    <div class="hdr-sync"><div class="dot" id="syncDot"></div><span id="syncText">synced</span></div>
+  </div>
+
+  <div class="score">
+    <div class="score-top">
+      <div>
+        <div class="score-date" id="scoreLabel">Level 1</div>
+        <div class="score-day" id="scoreDay"></div>
+      </div>
+      <div style="text-align:right">
+        <div class="score-num" id="scoreNum">0</div>
+        <div class="score-of" id="scoreOf">/0</div>
+      </div>
+    </div>
+    <div class="streak-bar">
+      <div class="streak-label"><span>30-day streak</span><b id="streakCount">0 / 30</b></div>
+      <div class="streak-track"><div class="streak-fill" id="streakFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="sh">Today's checklist</div>
+  <div class="checks" id="dailyChecks"></div>
+
+  <div class="sh">One-time milestones <span class="count" id="mileCount">0/4</span></div>
+  <div class="miles" id="milestones"></div>
+
+  <div class="sh">Consistency <span class="count">last 90 days</span></div>
+  <div class="hm-card">
+    <div class="hm-grid" id="heatmap"></div>
+    <div class="day-detail" id="dayDetail">
+      <div class="day-detail-head">
+        <div class="day-detail-date" id="ddDate"></div>
+        <div class="day-detail-score" id="ddScore"></div>
+      </div>
+      <div class="day-detail-items" id="ddItems"></div>
+    </div>
+    <div class="hm-legend">
+      <span>0%</span>
+      <div class="boxes">
+        <div style="background:#E6F1FB"></div>
+        <div style="background:#B5D4F4"></div>
+        <div style="background:#85B7EB"></div>
+        <div style="background:#378ADD"></div>
+        <div style="background:#185FA5"></div>
+      </div>
+      <span>100%</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="congrats" id="congrats">
+  <h1>Welcome to<br><span>Level 2</span></h1>
+  <p>You completed every item for 30 consecutive days. The foundation is locked. Time to scale.</p>
+  <div class="badge">Level 2 unlocked</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SB_URL='https://xvrjqtmprkvcjtddnzhb.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh2cmpxdG1wcmt2Y2p0ZGRuemhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI0MjQ4OTYsImV4cCI6MjA5ODAwMDg5Nn0.WQbGd9Wg1NZ9EMjU8gxYDEYut5Ft_R3x8bMccx2xiII';
+const DID='andres_fos';
+let sb=null;
+if(window.supabase&&SB_URL&&SB_KEY)sb=window.supabase.createClient(SB_URL,SB_KEY);
+
+// =====================
+// ITEMS CONFIG
+// =====================
+const ITEMS=[
+  {id:'av_300',name:'AG Visuals averaging $300/day',days:[1,2,3,4,5,6]},
+  {id:'alora_job',name:'Alora — one job today',days:[1,2,3,4,5,6]},
+  {id:'macros_hit',name:'Macros hit today',days:[0,1,2,3,4,5,6]},
+  {id:'finances',name:'Finances done today',days:[0,1,2,3,4,5,6]},
+  {id:'no_x',name:'No X at all',days:[0,1,2,3,4,5,6]},
+  {id:'debt_paid',name:'Every debt is paid today',days:[0,1,2,3,4,5,6]},
+  {id:'read',name:'Read today',days:[1,2,3,4,5,6]},
+  {id:'bodyweight',name:'Bodyweight 180 lb check-in',days:[6]},
+  {id:'sunday_out',name:'Something outside the house',days:[0]},
+  {id:'english',name:'Practice English for 1 hour',days:[0]}
+];
+
+const MILESTONES=[
+  {id:'income_8k',name:'Income $8k'},
+  {id:'brake_pads',name:'Brake pads fixed'},
+  {id:'couch',name:'Couch bought'},
+  {id:'clothes_800',name:'$800 clothes'}
+];
+
+const FREQ_LABELS={};
+ITEMS.forEach(it=>{
+  const d=it.days;
+  if(d.length===7)FREQ_LABELS[it.id]='Every day';
+  else if(d.length===6&&!d.includes(0))FREQ_LABELS[it.id]='Mon–Sat';
+  else if(d.length===1&&d[0]===6)FREQ_LABELS[it.id]='Saturdays';
+  else if(d.length===1&&d[0]===0)FREQ_LABELS[it.id]='Sundays';
+  else FREQ_LABELS[it.id]='Custom';
+});
+
+const BLUES=['#E6F1FB','#B5D4F4','#85B7EB','#378ADD','#185FA5'];
+const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAY_SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTH_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// =====================
+// STATE
+// =====================
+let state={
+  checks:JSON.parse(localStorage.getItem('lu_checks')||'{}'),
+  milestones:JSON.parse(localStorage.getItem('lu_miles')||'{}'),
+  selectedDay:null
+};
+
+function save(){
+  localStorage.setItem('lu_checks',JSON.stringify(state.checks));
+  localStorage.setItem('lu_miles',JSON.stringify(state.milestones));
+}
+
+// =====================
+// HELPERS
+// =====================
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dateStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function formatDay(d){return d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}
+function getItemsForDay(dow){return ITEMS.filter(it=>it.days.includes(dow))}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}
+function setSync(s){
+  const d=document.getElementById('syncDot'),t=document.getElementById('syncText');
+  d.className='dot'+(s==='off'?' off':'');
+  t.textContent=s==='off'?'offline':sb?'synced':'local';
+}
+
+// =====================
+// SUPABASE
+// =====================
+async function pullCloud(){
+  if(!sb)return;
+  try{
+    const[checks,miles]=await Promise.all([
+      sb.from('level_checks').select('date,item_id').eq('device_id',DID),
+      sb.from('level_milestones').select('item_id,completed_at').eq('device_id',DID)
+    ]);
+    if(checks.data){
+      state.checks={};
+      checks.data.forEach(r=>{
+        if(!state.checks[r.date])state.checks[r.date]={};
+        state.checks[r.date][r.item_id]=true;
+      });
+    }
+    if(miles.data){
+      state.milestones={};
+      miles.data.forEach(r=>{state.milestones[r.item_id]=r.completed_at});
+    }
+    save();setSync('ok');
+  }catch(e){console.warn('[LU] Pull failed',e);setSync('off')}
+}
+
+async function pushCheck(date,itemId,on){
+  if(!sb)return;
+  try{
+    on?await sb.from('level_checks').upsert({device_id:DID,date,item_id:itemId},{onConflict:'device_id,date,item_id'})
+      :await sb.from('level_checks').delete().eq('device_id',DID).eq('date',date).eq('item_id',itemId);
+  }catch(e){setSync('off')}
+}
+
+async function pushMilestone(itemId,on){
+  if(!sb)return;
+  try{
+    on?await sb.from('level_milestones').upsert({device_id:DID,item_id:itemId,completed_at:todayStr()},{onConflict:'device_id,item_id'})
+      :await sb.from('level_milestones').delete().eq('device_id',DID).eq('item_id',itemId);
+  }catch(e){setSync('off')}
+}
+
+// =====================
+// SCORING
+// =====================
+function getDayScore(dateString){
+  const d=new Date(dateString+'T12:00:00');
+  const dow=d.getDay();
+  const items=getItemsForDay(dow);
+  const dayChecks=state.checks[dateString]||{};
+  let done=0;
+  items.forEach(it=>{if(dayChecks[it.id])done++});
+  // Add milestone count for that day (milestones always count as done once completed)
+  return{done,total:items.length};
+}
+
+function getFullDayScore(dateString){
+  const d=new Date(dateString+'T12:00:00');
+  const dow=d.getDay();
+  const items=getItemsForDay(dow);
+  const dayChecks=state.checks[dateString]||{};
+  let done=0,total=items.length+MILESTONES.length;
+  items.forEach(it=>{if(dayChecks[it.id])done++});
+  MILESTONES.forEach(m=>{if(state.milestones[m.id])done++});
+  return{done,total};
+}
+
+function isPerfectDay(dateString){
+  const s=getFullDayScore(dateString);
+  return s.done===s.total;
+}
+
+function getStreak(){
+  let streak=0;
+  const d=new Date();
+  // Check if today is perfect — if not, start from yesterday
+  const todayPerf=isPerfectDay(todayStr());
+  if(!todayPerf) d.setDate(d.getDate()-1);
+  
+  while(true){
+    const ds=dateStr(d);
+    if(isPerfectDay(ds)){
+      streak++;
+      d.setDate(d.getDate()-1);
+    } else break;
+  }
+  if(todayPerf) streak=Math.max(streak,1);
+  return streak;
+}
+
+// =====================
+// RENDER
+// =====================
+function render(){
+  const now=new Date();
+  const today=todayStr();
+  const dow=now.getDay();
+
+  // Score card
+  document.getElementById('scoreDay').textContent=formatDay(now);
+  const full=getFullDayScore(today);
+  document.getElementById('scoreNum').textContent=full.done;
+  document.getElementById('scoreOf').textContent='/'+full.total;
+
+  // Streak
+  const streak=getStreak();
+  document.getElementById('streakCount').textContent=streak+' / 30';
+  document.getElementById('streakFill').style.width=Math.min(streak/30*100,100)+'%';
+
+  // Check if Level 2 unlocked
+  if(streak>=30){
+    document.getElementById('mainApp').style.display='none';
+    document.getElementById('congrats').classList.add('show');
+    return;
+  }else{
+    document.getElementById('mainApp').style.display='';
+    document.getElementById('congrats').classList.remove('show');
+  }
+
+  // Daily checks
+  const todayItems=getItemsForDay(dow);
+  const dayChecks=state.checks[today]||{};
+  const list=document.getElementById('dailyChecks');
+  list.innerHTML='';
+  todayItems.forEach(it=>{
+    const done=!!dayChecks[it.id];
+    const el=document.createElement('div');
+    el.className='chk'+(done?' done':'');
+    el.innerHTML=`
+      <div class="chk-circle"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div>
+      <div class="chk-body">
+        <div class="chk-name">${it.name}</div>
+        <div class="chk-freq">${FREQ_LABELS[it.id]}</div>
+      </div>`;
+    el.onclick=()=>toggleCheck(today,it.id);
+    list.appendChild(el);
+  });
+
+  // Milestones
+  const mileEl=document.getElementById('milestones');
+  mileEl.innerHTML='';
+  let mileDone=0;
+  MILESTONES.forEach(m=>{
+    const done=!!state.milestones[m.id];
+    if(done)mileDone++;
+    const el=document.createElement('div');
+    el.className='mile'+(done?' done':'');
+    el.innerHTML=`
+      <div class="mile-dot"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div>
+      <div class="mile-name">${m.name}</div>`;
+    el.onclick=()=>toggleMilestone(m.id);
+    mileEl.appendChild(el);
+  });
+  document.getElementById('mileCount').textContent=mileDone+'/'+MILESTONES.length;
+
+  // Heatmap
+  renderHeatmap();
+}
+
+function renderHeatmap(){
+  const map=document.getElementById('heatmap');
+  map.innerHTML='';
+  const now=new Date();
+  const start=new Date(now);
+  start.setDate(now.getDate()-89);
+  // Walk back to Monday
+  while(start.getDay()!==1)start.setDate(start.getDate()-1);
+
+  const today=todayStr();
+
+  for(let i=0;i<91;i++){
+    const d=new Date(start);
+    d.setDate(start.getDate()+i);
+    const ds=dateStr(d);
+    const isFuture=d>now;
+
+    let bg='#f0f0f0';
+    if(!isFuture){
+      const score=getDayScore(ds);
+      if(score.total>0){
+        const pct=score.done/score.total;
+        if(pct===0)bg='#f0f0f0';
+        else if(pct<0.3)bg=BLUES[0];
+        else if(pct<0.5)bg=BLUES[1];
+        else if(pct<0.75)bg=BLUES[2];
+        else if(pct<1)bg=BLUES[3];
+        else bg=BLUES[4];
+      }
+    }
+
+    const cell=document.createElement('div');
+    cell.className='hm-cell'+(isFuture?' future':'')+(ds===state.selectedDay?' selected':'');
+    cell.style.background=isFuture?'transparent':bg;
+    if(!isFuture){
+      cell.onclick=()=>{
+        state.selectedDay=state.selectedDay===ds?null:ds;
+        renderHeatmap();
+        showDayDetail(ds);
+      };
+    }
+    map.appendChild(cell);
+  }
+}
+
+function showDayDetail(ds){
+  const el=document.getElementById('dayDetail');
+  if(!state.selectedDay){el.classList.remove('show');return}
+
+  const d=new Date(ds+'T12:00:00');
+  const dow=d.getDay();
+  const items=getItemsForDay(dow);
+  const dayChecks=state.checks[ds]||{};
+
+  document.getElementById('ddDate').textContent=DAY_SHORT[dow]+', '+MONTH_SHORT[d.getMonth()]+' '+d.getDate();
+  const score=getDayScore(ds);
+  document.getElementById('ddScore').textContent=score.done+'/'+score.total;
+
+  const list=document.getElementById('ddItems');
+  list.innerHTML='';
+  items.forEach(it=>{
+    const hit=!!dayChecks[it.id];
+    const row=document.createElement('div');
+    row.className='day-detail-item '+(hit?'hit':'miss');
+    row.innerHTML=`<span class="di-icon">${hit?'●':'○'}</span>${it.name}`;
+    list.appendChild(row);
+  });
+  el.classList.add('show');
+}
+
+// =====================
+// TOGGLE
+// =====================
+async function toggleCheck(date,itemId){
+  if(!state.checks[date])state.checks[date]={};
+  const wasOn=!!state.checks[date][itemId];
+  if(wasOn)delete state.checks[date][itemId];
+  else state.checks[date][itemId]=true;
+  save();render();
+  await pushCheck(date,itemId,!wasOn);
+  if(!wasOn){
+    const full=getFullDayScore(date);
+    if(full.done===full.total)toast('Perfect day — all items checked');
+  }
+}
+
+async function toggleMilestone(itemId){
+  const wasOn=!!state.milestones[itemId];
+  if(wasOn)delete state.milestones[itemId];
+  else state.milestones[itemId]=todayStr();
+  save();render();
+  await pushMilestone(itemId,!wasOn);
+  if(!wasOn){
+    const allDone=MILESTONES.every(m=>!!state.milestones[m.id]);
+    if(allDone)toast('All milestones complete');
+    else toast('Milestone achieved');
+  }
+}
+
+// =====================
+// INIT
+// =====================
+(async()=>{
+  setSync(sb?'syncing':'off');
+  if(sb){
+    await pullCloud();
+    setSync('ok');
+  }
+  render();
+})();
+</script>
+</body>
+</html>
